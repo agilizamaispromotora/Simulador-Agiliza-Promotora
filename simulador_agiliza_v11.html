@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador INSS – Agiliza+ Promotora (v9)</title>
+<meta name="theme-color" content="#1b4c9b">
+<style>
+  :root{ --azul:#1b4c9b; --laranja:#ff6a00; --creme:#f7f4ee; --cinza:#333333; --borda:#e9e7e2; --azul-escuro:#0f3366; }
+  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial}
+  body{margin:0;background:var(--creme);color:var(--cinza);}
+  header{background:#fff;border-bottom:4px solid var(--azul);padding:12px 14px}
+  .t1{font-size:18px;font-weight:800;color:var(--azul)}
+  .t2{font-size:12px;color:var(--laranja);font-weight:800;margin-top:2px}
+  .wrap{padding:14px;max-width:900px;margin:0 auto;}
+  .card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px 12px;margin:14px 0}
+  .title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .pct{font-weight:800;color:#fff;font-size:12px;background:#1b4c9b;padding:4px 8px;border-radius:999px}
+  .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .col{flex:1;min-width:220px}
+  label{display:block;font-size:12px;margin:6px 2px}
+  input{width:100%;padding:13px 12px;border:1px solid var(--borda);border-radius:10px;font-size:16px;background:#fff}
+  input:focus{outline:2px solid rgba(27,76,155,.15);}
+  .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  button{padding:12px;border:0;border-radius:10px;font-weight:800}
+  .action{background:var(--azul);color:#fff;flex:1}
+  .secondary{background:#fff;color:var(--azul);border:1px solid var(--borda);flex:1}
+  .result{padding:12px;border:1px dashed var(--borda);border-radius:10px;background:#faf9f7;margin-top:10px}
+  .result .line{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+  .result .line span{font-size:12px;color:#666}
+  .result .line b{font-size:16px;color:var(--azul-escuro)}
+  .chk{display:flex;gap:8px;align-items:center;margin-top:4px}
+  .total{position:sticky;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--azul);padding:12px 14px}
+  .total .line{display:flex;justify-content:space-between;align-items:center}
+  .total .line b{font-size:20px;color:var(--azul-escuro)}
+</style>
+</head>
+<body>
+  <header>
+    <div class="t1">Agiliza+ Promotora</div>
+    <div class="t2">Simulador INSS</div>
+  </header>
+
+  <div class="wrap">
+
+    <div class="card">
+      <div class="title"><h2 style="margin:0;font-size:16px">35% – Margem Nova (Empréstimo)</h2><span class="pct">35%</span></div>
+      <div class="chk"><input id="incl_emp" type="checkbox" checked onclick="soma()"> <label for="incl_emp">Incluir na soma</label></div>
+      <div class="row">
+        <div class="col">
+          <label for="coef_emp">Coeficiente</label>
+          <input id="coef_emp" type="text" inputmode="decimal" value="0,023427" placeholder="0,000000">
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="col">
+          <label for="parc_emp">Parcela (R$)</label>
+          <input id="parc_emp" type="text" inputmode="decimal" placeholder="350,00">
+        </div>
+        <div class="col">
+          <label for="lib_emp">Valor Liberado (R$)</label>
+          <input id="lib_emp" type="text" inputmode="decimal" placeholder="10.000,00" oninput="soma()">
+        </div>
+      </div>
+      <div class="btns">
+        <button class="action" onclick="calcEmpLiberado()">Parcela → Liberado</button>
+        <button class="action" onclick="calcEmpParcela()">Liberado → Parcela</button>
+        <button class="secondary" onclick="limparEmp()">Limpar</button>
+      </div>
+      <div class="result" id="res_emp" style="display:none">
+        <div class="line"><span>Valor liberado</span><b id="out_emp">R$ 0,00</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title"><h2 style="margin:0;font-size:16px">5% – Cartão RMC (Saque)</h2><span class="pct">5%</span></div>
+      <div class="chk"><input id="incl_rmc" type="checkbox" checked onclick="soma()"> <label for="incl_rmc">Incluir na soma</label></div>
+      <div class="row">
+        <div class="col">
+          <label for="coef_rmc">Coeficiente</label>
+          <input id="coef_rmc" type="text" inputmode="decimal" value="0,03127" placeholder="0,000000">
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="col">
+          <label for="parc_rmc">Parcela informada (R$)</label>
+          <input id="parc_rmc" type="text" inputmode="decimal" placeholder="100,00">
+        </div>
+        <div class="col">
+          <label for="lib_rmc">Valor Liberado (70%)</label>
+          <input id="lib_rmc" type="text" inputmode="decimal" placeholder="3.500,00" oninput="soma()">
+        </div>
+      </div>
+      <div class="btns">
+        <button class="action" onclick="calcCartaoFromParcela('rmc')">Parcela → Limite/70%</button>
+        <button class="action" onclick="calcCartaoFromLiberado('rmc')">Liberado(70%) → Parcela</button>
+        <button class="secondary" onclick="limparCartao('rmc')">Limpar</button>
+      </div>
+      <div class="result" id="res_rmc" style="display:none">
+        <div class="line"><span>Limite total (100%)</span><b id="out_lim_rmc">R$ 0,00</b></div>
+        <div class="line"><span>Disponível (70%)</span><b id="out_70_rmc">R$ 0,00</b></div>
+        <div class="line"><span>Parcela real (70%)</span><b id="out_parc70_rmc">R$ 0,00</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title"><h2 style="margin:0;font-size:16px">5% – Cartão Benefício (Compras)</h2><span class="pct">5%</span></div>
+      <div class="chk"><input id="incl_ben" type="checkbox" checked onclick="soma()"> <label for="incl_ben">Incluir na soma</label></div>
+      <div class="row">
+        <div class="col">
+          <label for="coef_ben">Coeficiente</label>
+          <input id="coef_ben" type="text" inputmode="decimal" value="0,03127" placeholder="0,000000">
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="col">
+          <label for="parc_ben">Parcela informada (R$)</label>
+          <input id="parc_ben" type="text" inputmode="decimal" placeholder="100,00">
+        </div>
+        <div class="col">
+          <label for="lib_ben">Valor Liberado (70%)</label>
+          <input id="lib_ben" type="text" inputmode="decimal" placeholder="3.500,00" oninput="soma()">
+        </div>
+      </div>
+      <div class="btns">
+        <button class="action" onclick="calcCartaoFromParcela('ben')">Parcela → Limite/70%</button>
+        <button class="action" onclick="calcCartaoFromLiberado('ben')">Liberado(70%) → Parcela</button>
+        <button class="secondary" onclick="limparCartao('ben')">Limpar</button>
+      </div>
+      <div class="result" id="res_ben" style="display:none">
+        <div class="line"><span>Limite total (100%)</span><b id="out_lim_ben">R$ 0,00</b></div>
+        <div class="line"><span>Disponível (70%)</span><b id="out_70_ben">R$ 0,00</b></div>
+        <div class="line"><span>Parcela real (70%)</span><b id="out_parc70_ben">R$ 0,00</b></div>
+      </div>
+    </div>
+
+    <div class="total">      <div class="line"><span>Total Liberado</span><b id="out_total">R$ 0,00</b></div>      <div class="btns" style="margin-top:8px">        <button class="secondary" onclick="novaSimulacao()">Nova simulação</button>      </div>    </div>
+
+  </div>
+
+<script>
+function num(v){
+  if(v==null) return 0;
+  v=(''+v).trim();
+  if(!v) return 0;
+  v=v.replace(/\s+/g,'');
+  if(v.indexOf('.')>-1 && v.indexOf(',')>-1){
+    if(v.lastIndexOf(',')>v.lastIndexOf('.')){ v=v.replace(/\./g,'').replace(',', '.'); }
+    else { v=v.replace(/,/g,''); }
+  }else if(v.indexOf(',')>-1){
+    v=v.replace(',', '.');
+  }
+  var n=Number(v);
+  return isNaN(n)?0:n;
+}
+function brl(n){
+  try{return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}catch(e){return 'R$ '+(Math.round(n*100)/100).toFixed(2).replace('.',',');}
+}
+function show(id,on){ document.getElementById(id).style.display = on ? 'block' : 'none'; }
+
+// Empréstimo
+function calcEmpLiberado(){
+  var c=num(document.getElementById('coef_emp').value);
+  var p=num(document.getElementById('parc_emp').value);
+  if(c<=0||p<=0){ alert('Preencha coeficiente e parcela.'); return; }
+  var L=(p/c)-500;
+  if(L<0) L=0;
+  document.getElementById('lib_emp').value=(Math.round(L*100)/100).toFixed(2).replace('.',',');
+  document.getElementById('out_emp').textContent=brl(L);
+  show('res_emp',true);
+  soma();
+}
+function calcEmpParcela(){
+  var c=num(document.getElementById('coef_emp').value);
+  var L=num(document.getElementById('lib_emp').value);
+  if(c<=0||L<=0){ alert('Preencha coeficiente e valor liberado.'); return; }
+  var p=L*c;
+  document.getElementById('parc_emp').value=(Math.round(p*100)/100).toFixed(2).replace('.',',');
+  document.getElementById('out_emp').textContent=brl(L);
+  show('res_emp',true);
+  soma();
+}
+function limparEmp(){
+  document.getElementById('parc_emp').value='';
+  document.getElementById('lib_emp').value='';
+  show('res_emp',false);
+  soma();
+}
+
+// Cartões 70%
+function calcCartaoFromParcela(s){
+  var c=num(document.getElementById('coef_'+s).value);
+  var p=num(document.getElementById('parc_'+s).value);
+  if(c<=0||p<=0){ alert('Preencha coeficiente e parcela informada.'); return; }
+  var lim=p/c, disp=lim*0.70, prec=p*0.70;
+  document.getElementById('lib_'+s).value=(Math.round(disp*100)/100).toFixed(2).replace('.',',');
+  document.getElementById('out_lim_'+s).textContent=brl(lim);
+  document.getElementById('out_70_'+s).textContent=brl(disp);
+  document.getElementById('out_parc70_'+s).textContent=brl(prec);
+  show('res_'+s,true);
+  soma();
+}
+function calcCartaoFromLiberado(s){
+  var c=num(document.getElementById('coef_'+s).value);
+  var L70=num(document.getElementById('lib_'+s).value);
+  if(c<=0||L70<=0){ alert('Preencha coeficiente e valor liberado (70%).'); return; }
+  var lim=L70/0.70, p=lim*c, prec=p*0.70;
+  document.getElementById('parc_'+s).value=(Math.round(p*100)/100).toFixed(2).replace('.',',');
+  document.getElementById('out_lim_'+s).textContent=brl(lim);
+  document.getElementById('out_70_'+s).textContent=brl(L70);
+  document.getElementById('out_parc70_'+s).textContent=brl(prec);
+  show('res_'+s,true);
+  soma();
+}
+
+
+// Limpar cartões
+function limparCartao(s){
+  var p = document.getElementById('parc_'+s);
+  var l = document.getElementById('lib_'+s);
+  if(p) p.value='';
+  if(l) l.value='';
+  show('res_'+s,false);
+  soma();
+}
+
+// Nova simulação (limpa tudo e zera total; mantém coeficientes e checkboxes)
+function novaSimulacao(){
+  limparEmp();
+  limparCartao('rmc');
+  limparCartao('ben');
+  document.getElementById('out_total').textContent = brl(0);
+  var f = document.getElementById('parc_emp');
+  if(f) { try{ f.focus(); }catch(e){} }
+}
+
+// Soma total
+function soma(){
+  var t=0;
+  if(document.getElementById('incl_emp').checked) t+=num(document.getElementById('lib_emp').value);
+  if(document.getElementById('incl_rmc').checked) t+=num(document.getElementById('lib_rmc').value);
+  if(document.getElementById('incl_ben').checked) t+=num(document.getElementById('lib_ben').value);
+  document.getElementById('out_total').textContent=brl(t);
+}
+</script>
+</body>
+</html>
